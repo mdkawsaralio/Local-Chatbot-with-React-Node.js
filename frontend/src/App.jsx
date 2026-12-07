@@ -6,7 +6,7 @@ function App() {
   return (
     <>
       <BrowserRoute>
-        <Route element={<ChatBox />}></Route>
+        <Route path="/" element={<ChatBox />}></Route>
       </BrowserRoute>
     </>
   );
