@@ -1,14 +1,13 @@
-import { useState } from "react";
-import { BrowserRoute, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ChatBox from "./pages/ChatBox/ChatBox";
 
 function App() {
   return (
-    <>
-      <BrowserRoute>
-        <Route path="/" element={<ChatBox />}></Route>
-      </BrowserRoute>
-    </>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<ChatBox />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
