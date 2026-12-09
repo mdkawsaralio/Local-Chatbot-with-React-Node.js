@@ -16,7 +16,7 @@ router.post("/chat", async (req, res) => {
                 messages: [
                     {
                         role: "system",
-                        content: "You are a helpful assistant. Give simple answers.",
+                        content: "You are a professional technical assistant. Provide clear, structured, and detailed answers.",
                     },
                     ...(history || []),
                     {

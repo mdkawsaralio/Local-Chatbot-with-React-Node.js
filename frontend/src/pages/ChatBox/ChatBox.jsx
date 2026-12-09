@@ -1,9 +1,22 @@
 import { useState } from "react";
+import axios from "axios";
 
 function ChatBox() {
   const [message, setMessage] = useState("");
   const [chats, setChats] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // Start a new conversation
+  const handleNewChat = () => {
+    setChats([]);
+    setMessage("");
+  };
+
+  // Clear conversation history
+  const handleClearHistory = () => {
+    setChats([]);
+    setMessage("");
+  };
 
   const handleSend = async () => {
     const userMessage = message.trim();
@@ -12,47 +25,62 @@ function ChatBox() {
 
     const previousChats = chats;
 
-    setChats([...chats, { role: "user", content: userMessage }]);
+    setChats((prev) => [...prev, { role: "user", content: userMessage }]);
 
     setMessage("");
     setLoading(true);
 
     try {
-      const response = await fetch("http://localhost:55/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          message: userMessage,
-          history: previousChats,
-        }),
+      const startTime = performance.now();
+      const response = await axios.post("http://localhost:55/chat", {
+        message: userMessage,
+        history: previousChats,
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Something went wrong");
-      }
 
       setChats((prev) => [
         ...prev,
-        { role: "assistant", content: data.answer },
+        { role: "assistant", content: response.data.answer },
       ]);
+      const endTime = performance.now();
+      const responseTime = ((endTime - startTime) / 1000).toFixed(2);
+
+      console.log("Response Time:", responseTime, "seconds");
     } catch (error) {
       setChats((prev) => [
         ...prev,
-        { role: "assistant", content: error.message },
+        {
+          role: "assistant",
+          content: error.response?.data?.error || error.message,
+        },
       ]);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   return (
     <div className="h-screen bg-gray-100 flex justify-center p-4">
       <div className="w-full max-w-3xl flex flex-col gap-3">
-        {/* First Box: Chat Screen */}
+        {/* New Chat and Clear History Buttons */}
+        <div className="flex justify-between">
+          <button
+            onClick={handleNewChat}
+            disabled={loading}
+            className="bg-blue-600 text-white px-4 py-2 rounded-lg"
+          >
+            New Conversation
+          </button>
+
+          <button
+            onClick={handleClearHistory}
+            disabled={loading}
+            className="bg-red-600 text-white px-4 py-2 rounded-lg"
+          >
+            Clear History
+          </button>
+        </div>
+
+        {/* Chat Screen */}
         <div className="flex-1 bg-white border rounded-xl p-5 overflow-y-auto">
           {chats.map((chat, index) => (
             <div
@@ -76,7 +104,7 @@ function ChatBox() {
           {loading && <p className="text-gray-500">AI is thinking...</p>}
         </div>
 
-        {/* Second Box: Message Input */}
+        {/* Message Input */}
         <div className="bg-white border rounded-xl p-3 flex gap-3">
           <input
             type="text"
